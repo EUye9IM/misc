@@ -1,53 +1,23 @@
 # misc — Agent Guide
 
-This repo contains infrastructure configurations and reusable Hermes skills.
+Infrastructure configs, docs, and reusable skills.
 
----
+## Layout
 
-## firecrawl/ — Self-Hosted Firecrawl
+| Path | Contents |
+|---|---|
+| `firecrawl/` | Self-hosted Firecrawl stack (compose + SearXNG settings) |
+| `skills/` | Portable skill definitions (`<name>/SKILL.md`) |
+| `prompts/` | Standalone prompt files |
+| `docs/` | Long-form docs — **read the relevant file before changing a subsystem** |
 
-### Architecture
+`AGENTS.md` holds only routing; anything longer lives in `docs/` and is linked, never restated.
 
-| Service | Port | Description |
-|---------|------|-------------|
-| Firecrawl API | `3002` | Scrape & search API |
-| Playwright | `3000` | Headless browser for JS-rendered pages |
-| SearXNG | `8080` | Privacy-respecting metasearch engine |
-| Redis | `6379` | Job queue & caching |
-| RabbitMQ | `5672` | Message broker |
-| PostgreSQL | `5432` | Job metadata store |
+## Docs index
 
-All containers use `network_mode: host` — no port mapping; services communicate via localhost.
+- [docs/firecrawl.md](docs/firecrawl.md) — services, ports, proxy split, setup, verification, rules
+- [docs/skill-authoring.md](docs/skill-authoring.md) — 编写规范，改 `skills/` 前先读
 
-### Data Flow
+## Skills
 
-API workers receive scrape/search jobs → enqueue via RabbitMQ → workers fetch via Playwright or SearXNG → results cached in Redis → metadata persisted to PostgreSQL.
-
-### Proxy Configuration
-
-Two proxy channels:
-
-| Variable | Protocol | Used By |
-|----------|----------|---------|
-| `ALL_PROXY` | `http://...` | Node.js `undici` fetch, curl, Python (SearXNG) |
-| `PROXY_SERVER` | `socks5://...` | Playwright / Chromium browser engine |
-
-Chromium requires SOCKS5 for HTTPS pages through a proxy; Node.js and Python tools prefer HTTP proxy.
-
-- `no_proxy` — bypass list (default: `localhost,127.0.0.1,.local,192.168.0.0/16,172.16.0.0/12`)
-
-### Setup
-
-```bash
-cp firecrawl/.env.example firecrawl/.env
-# Fill in PROXY_SERVER, ALL_PROXY, POSTGRES_PASSWORD, etc.
-docker compose -f firecrawl/docker-compose.yaml up -d
-```
-
-### Conventions
-
-- `network_mode: host` — no port mapping
-- `USE_DB_AUTHENTICATION=false` — no API key needed locally
-- SearXNG JSON API at `http://localhost:8080/search?format=json&q=...`
-- Playwright browser cache on `tmpfs` (1GB)
-- `.env` is gitignored; use `.env.example` as template
+`skills/<name>/SKILL.md` is the portable form — bundled scripts go in `scripts/`, long notes in `references/`. Pi does not scan this directory automatically; add `{"skills": ["../skills"]}` to `.pi/settings.json` to make it discoverable.
