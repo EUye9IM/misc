@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """按作品号取 pixiv 作品的作者、标题、图片张数，并可下载原图。
 
-元数据走 pixiv 官方 ajax 接口，图片走 pixiv.re。两者都在境外，需要代理时先导出
-HTTPS_PROXY；脚本不自己管理代理。图片源的选择理由与后备方案见
+元数据走 pixiv 官方 ajax 接口，图片走 pixiv.re。代理交给 urllib 对 HTTPS_PROXY
+的默认支持，脚本不自己管理。图片源的选择理由与后备方案见
 references/image-sources.md，本文件不实现后备。
 """
 
@@ -44,7 +44,7 @@ def fetch_json(url):
     except urllib.error.HTTPError as exc:
         return json.loads(exc.read().decode("utf-8", "replace") or "{}")
     except (OSError, urllib.error.URLError) as exc:
-        fail("请求 %s 失败：%s；pixiv 在境外，需先设 HTTPS_PROXY" % (url, exc))
+        fail("请求 %s 失败：%s" % (url, exc))
     except ValueError:
         fail("响应不是 JSON：%s" % url)
 

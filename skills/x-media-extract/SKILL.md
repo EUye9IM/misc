@@ -82,7 +82,7 @@ python3 scripts/fetch.py \
 
 ## 注意事项
 
-- 全链路（`api.fxtwitter.com`、`pbs.twimg.com`、`video.twimg.com`）在境外，直连通常失败；先导出 `HTTPS_PROXY` 再调用
+- `api.fxtwitter.com` 通常可直连，媒体直链（`pbs.twimg.com`、`video.twimg.com`）在境外直连超时；下载阶段先导出 `HTTPS_PROXY`，脚本只走 urllib 对该变量的默认支持
 - 媒体直链必须带 `Referer: https://x.com/`，脚本已带，手工 curl 时要补
 - 超过 200MB 自动按 64MB 一段并发下载，段内独立续传；未提供 `--bytes` 时会先探测一次
 - X 的「动图」实为无声 mp4。`--gif` 默认保源分辨率与帧率、只压调色板，因此 960×960 的动图常转出 7–10MB；`--max-gif-mb` 只能靠降色数逼近，达不到就保留最低色数版本并在 stderr 告警

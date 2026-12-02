@@ -36,7 +36,7 @@ def fetch(url, cookie=None):
     except urllib.error.HTTPError as exc:
         fail("请求 %s 失败（HTTP %s）" % (url, exc.code))
     except (OSError, urllib.error.URLError) as exc:
-        fail("请求 %s 失败：%s；境外站点需先设 HTTPS_PROXY" % (url, exc))
+        fail("请求 %s 失败：%s" % (url, exc))
 
 
 def fetch_json(url):

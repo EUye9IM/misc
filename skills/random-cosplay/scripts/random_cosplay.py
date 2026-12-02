@@ -112,7 +112,7 @@ def fetch_cover(cover_url, dest, timeout):
     try:
         download(cover_url, dest, timeout)
     except (OSError, urllib.error.URLError, TimeoutError) as exc:
-        fail(f"封面下载失败：{exc}；必要时设置 HTTPS_PROXY 后重试")
+        fail(f"封面下载失败：{exc}")
 
 
 def main(argv=None):

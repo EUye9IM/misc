@@ -43,7 +43,7 @@ def fetch_tweet(tid):
             fail("推文 %s 不存在或已删除" % tid)
         fail("取推文 %s 失败（HTTP %s）" % (tid, exc.code))
     except (OSError, urllib.error.URLError) as exc:
-        fail("取推文 %s 失败：%s；境外网络需先设 HTTPS_PROXY" % (tid, exc))
+        fail("取推文 %s 失败：%s" % (tid, exc))
     tweet = data.get("tweet") if isinstance(data, dict) else None
     if not tweet:
         fail("取推文 %s 失败：响应里没有 tweet 字段" % tid)
